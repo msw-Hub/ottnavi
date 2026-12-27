@@ -36,6 +36,9 @@ const indexHtml = readFileSync(resolve(import.meta.dirname, '../../index.html'),
 const sitemap = readFileSync(resolve(import.meta.dirname, '../../public/sitemap.xml'), 'utf8')
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1])
 
+// 색인을 막지 않는 공개 화면. 방침·약관은 사이트맵에는 없지만 정식 주소는 있어야 한다
+const publicUrls = [...sitemapUrls, `${SITE_ORIGIN}/privacy`, `${SITE_ORIGIN}/terms`]
+
 const getCanonicals = () =>
   [...document.querySelectorAll('link[rel="canonical"]')].map((el) => el.getAttribute('href'))
 const getDescriptions = () =>
@@ -55,9 +58,9 @@ describe('PageSeo', () => {
   it('화면을 옮기면 정식 주소와 설명문이 그 화면 것 하나로 바뀌고, 검색 제외 표시는 남지 않는다', async () => {
     const router = renderRouter(createMemoryRouter(routes, { initialEntries: ['/?utm_source=x'] }))
 
-    // 1. 사이트맵의 모든 화면: 정식 주소가 사이트맵과 글자까지 같고, 설명문은 서로 다르다
+    // 1. 공개 화면 전부: 정식 주소가 사이트맵과 글자까지 같고, 설명문은 서로 다르다
     const descriptions = new Set<string | null>()
-    for (const url of sitemapUrls) {
+    for (const url of publicUrls) {
       const path = url.slice(SITE_ORIGIN.length)
       // 검색 조건이 붙은 주소로 들어와도 정식 주소에는 붙지 않아야 한다
       await act(() => router.navigate(`${path}?utm_source=x`))
@@ -66,7 +69,7 @@ describe('PageSeo', () => {
       descriptions.add(getDescriptions()[0])
       expect(hasNoIndex(), url).toBe(false)
     }
-    expect(descriptions.size).toBe(sitemapUrls.length)
+    expect(descriptions.size).toBe(publicUrls.length)
 
     // 2. 검색 결과: 검색에서 빼고, 이전 화면의 정식 주소·설명문은 남기지 않는다
     await act(() => router.navigate('/search?q=기생충'))
@@ -112,6 +115,7 @@ describe('PageSeo', () => {
     )
     if (status === 200) {
       await waitFor(() => expect(getCanonicals()).toEqual([`${SITE_ORIGIN}/titles/tv/93405`]))
+      expect(getDescriptions()).toEqual([expect.stringContaining('– 국내 OTT 7곳 중')])
     } else {
       await findByRole('alert', {}, { timeout: 10_000 })
       expect(getCanonicals()).toEqual([])

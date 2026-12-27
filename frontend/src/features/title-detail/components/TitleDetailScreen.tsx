@@ -116,7 +116,7 @@ export function TitleDetailScreen() {
       <PageTitle name={detail.data.title} />
       <PageSeo
         path={`/titles/${params.mediaType}/${params.tmdbId}`}
-        description={`${detail.data.title}을(를) 국내 OTT 7곳 중 어디에서 구독으로 볼 수 있는지 확인합니다. TMDB(JustWatch) 기준으로 확인된 범위입니다.`}
+        description={`${detail.data.title} – 국내 OTT 7곳 중 어디에서 구독으로 볼 수 있는지 확인합니다. TMDB(JustWatch) 기준으로 확인된 범위입니다.`}
       />
       <TitleDetailContent detail={detail.data} services={services.data} />
     </>

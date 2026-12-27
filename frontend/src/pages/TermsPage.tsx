@@ -9,7 +9,7 @@ export function TermsPage() {
       <PageTitle name="이용약관" />
       <PageSeo
         path="/terms"
-        description="OTT내비의 이용 조건, 이용자와 서비스의 책임, 데이터 이용 범위를 안내합니다."
+        description="OTT내비의 이용 조건, 이용자가 지켜야 할 점, 정보의 정확성과 저작권을 안내합니다."
       />
       <TermsScreen />
     </>
