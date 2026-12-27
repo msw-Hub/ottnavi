@@ -38,6 +38,7 @@ const ROUTE_TABLE = [
   { pattern: '/admin/collect', url: '/admin/collect', heading: '수집 실행·이력' }, // SCR-16
   { pattern: '/admin/monitoring', url: '/admin/monitoring', heading: '모니터링' }, // SCR-17
   { pattern: '/admin/llm', url: '/admin/llm', heading: 'LLM 줄거리 번역' }, // SCR-18
+  { pattern: '/demo', url: '/demo', heading: '서비스 소개' }, // 데모(RootLayout 밖의 독립 화면)
   { pattern: '/*', url: '/no-such-page', heading: '페이지를 찾을 수 없음' }, // 404
 ]
 
