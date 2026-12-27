@@ -108,6 +108,40 @@ describe('데모 페이지', () => {
     expect(getTitle()).toHaveFocus()
   })
 
+  it('맨 처음 지점으로 돌아오면 사라진 "이전" 링크 대신 제목이 포커스를 받는다', async () => {
+    const user = userEvent.setup()
+    renderDemo('/demo?step=1&point=2')
+    await user.click(screen.getByRole('link', { name: /^이전/ }))
+    await waitFor(() => expect(screen.getByRole('button', { name: '이전' })).toBeDisabled())
+    expect(getTitle()).toHaveFocus()
+  })
+
+  it('서비스로 나가는 링크는 앱을 새로 불러온다(데모는 로그인 복원을 건너뛰므로)', async () => {
+    const user = userEvent.setup()
+    // 라우터가 처리한 클릭은 기본 동작이 막혀 있다. 막히지 않아야 브라우저가 페이지를 새로 연다
+    const wasPrevented: boolean[] = []
+    const onClick = (event: MouseEvent) => {
+      wasPrevented.push(event.defaultPrevented)
+      event.preventDefault() // 테스트 브라우저가 실제로 이동하지 않게 한다
+    }
+    window.addEventListener('click', onClick)
+    try {
+      renderDemo(`/demo?step=${LAST_STEP}`)
+      await user.click(screen.getByRole('link', { name: '나가기' }))
+      await user.click(screen.getByRole('link', { name: '서비스 열기' }))
+    } finally {
+      window.removeEventListener('click', onClick)
+    }
+    expect(wasPrevented).toEqual([false, false])
+  })
+
+  it('관리자 장면에서 데모를 떠나면 관리자 테마가 남지 않는다', () => {
+    const { unmount } = renderDemo('/demo?step=12')
+    expect(document.documentElement).toHaveAttribute('data-theme', 'admin')
+    unmount()
+    expect(document.documentElement).not.toHaveAttribute('data-theme')
+  })
+
   it('예시 데이터라 검색 결과에서 뺀다', () => {
     renderDemo('/demo')
     expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
@@ -163,7 +197,8 @@ describe('장면의 모든 지점', () => {
     expect(findFocusTarget(scene, point)).not.toBeNull()
     // 예시 데이터를 빠뜨리면 요청 대신 "불러오는 중"이 남는다
     expect(scene.textContent).not.toMatch(/불러오고 있|불러오는 중|불러오지 못/)
-    await Promise.resolve()
+    // axios는 인터셉터를 거쳐 늦게 보낸다. 바로 확인하면 요청이 나가도 놓친다
+    await new Promise((resolve) => setTimeout(resolve, 30))
     expect(xhrSend).not.toHaveBeenCalled()
     expect(fetchSpy).not.toHaveBeenCalled()
   })

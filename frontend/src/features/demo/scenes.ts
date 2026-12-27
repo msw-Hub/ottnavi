@@ -70,7 +70,7 @@ const SCENE_SOURCES: Omit<DemoScene, 'step'>[] = [
       {
         selector: mark('persona'),
         title: '이런 상황을 가정해 봐요',
-        description: `구독 중인 OTT가 없고, 보고 싶은 작품이 ${WISH_COUNT}개 있다고 해 볼게요. 작품 찾기부터 변경 알림까지 차례로 보여 드려요.`,
+        description: `한 달 예산은 ${BUDGET_TEXT}, 시청 시간은 ${WATCH_TIME_TEXT}이고 구독 중인 OTT 없이 보고 싶은 작품이 ${WISH_COUNT}개 있다고 해 볼게요.`,
       },
     ],
   },
@@ -276,7 +276,7 @@ const SCENE_SOURCES: Omit<DemoScene, 'step'>[] = [
   {
     partId: 'user',
     title: '알림 메일',
-    description: '저장한 플랜에 맞춰 두 가지 메일을 받아요.',
+    description: '알림을 켜 두면 저장한 플랜에 맞춰 두 가지 메일을 받아요.',
     hasProviderInfo: true,
     points: [
       {

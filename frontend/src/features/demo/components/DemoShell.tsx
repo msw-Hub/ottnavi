@@ -97,6 +97,16 @@ export function DemoShell({ position, actions, children }: DemoShellProps) {
     window.scrollTo(0, 0)
     headingRef.current?.focus({ preventScroll: true })
   }, [step])
+  // 맨 처음 지점으로 돌아오면 "이전"이 링크에서 비활성 버튼으로 바뀌며 포커스가 사라진다. 그때만 제목으로 옮겨 키보드 사용자가 자리를 잃지 않게 한다
+  const hasPrevious = previous !== null
+  const hadPreviousRef = useRef(hasPrevious)
+  useEffect(() => {
+    const isBackAtStart = hadPreviousRef.current && !hasPrevious
+    hadPreviousRef.current = hasPrevious
+    if (isBackAtStart && document.activeElement === document.body) {
+      headingRef.current?.focus({ preventScroll: true })
+    }
+  }, [hasPrevious])
 
   // ----- 목차 창(좁은 화면) -----
   const [isTocOpen, setIsTocOpen] = useState(false)
