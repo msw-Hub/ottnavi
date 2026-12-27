@@ -1,3 +1,4 @@
+import { PageSeo } from '@/components/common/PageSeo'
 import { PageTitle } from '@/components/common/PageTitle'
 import { HomeScreen } from '@/features/home/components/HomeScreen'
 
@@ -9,6 +10,7 @@ export function HomePage() {
   return (
     <>
       <PageTitle />
+      <PageSeo path="/" />
       <HomeScreen />
     </>
   )
