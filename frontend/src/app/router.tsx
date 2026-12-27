@@ -231,6 +231,14 @@ export const routes: RouteObject[] = [
       },
     ],
   },
+  {
+    // 데모(`/demo?step=8`): 로그인·서버 요청 없이 준비한 장면을 넘겨 보는 독립 화면이다.
+    // RootLayout 밖에 두는 이유: 일반 머리글·푸터·방문 통계·동의 띠가 필요 없고, 머리글이 로그인 상태를 읽지 않게 하기 위함이다.
+    path: '/demo',
+    HydrateFallback: RouteLoadingFallback,
+    ErrorBoundary: RouteErrorBoundary,
+    lazy: { Component: () => import('@/pages/demo/DemoPage').then((m) => m.DemoPage) },
+  },
 ]
 
 /**

@@ -77,6 +77,22 @@
   --mail-canvas: oklch(0.96 0.004 250);
 
   /*
+   * 데모(/demo) 10번 장면에서 메일 본문을 그릴 때 쓰는 색. 실제 메일처럼 테마와 상관없이 늘 밝은 종이에 짙은 글자다.
+   * 흰 바탕 대비: 본문 약 14:1, 보조 글자 약 6:1, 버튼(하늘색 바탕에 흰 글자) 약 6:1 (모두 4.5:1 이상)
+   */
+  --mail-surface: oklch(1 0 0);
+  --mail-fg: oklch(0.28 0.03 260);
+  --mail-muted-fg: oklch(0.5 0.02 260);
+  --mail-border: oklch(0.9 0.006 250);
+  --mail-accent: oklch(0.5 0.12 243); /* 버튼 바탕 */
+
+  /*
+   * 데모(/demo)에서 설명하는 부분만 밝게 남기고 나머지 장면을 덮는 어두운 막.
+   * 바탕색과 같은 남색이라 화면이 "꺼진 것"이 아니라 물러난 것처럼 보인다. 0.72면 뒤 내용이 무엇인지는 알아볼 수 있다.
+   */
+  --demo-dim: oklch(0.12 0.03 264 / 0.72);
+
+  /*
    * 플랜 유형 카드에서 "선택된 카드"의 테두리 색(Task 028, Task 037에서 확정).
    * 기본은 강조색(--primary)을 그대로 쓴다. 선택 표시는 색만이 아니라 테두리 굵기(2px)와 "선택됨" 글자+체크 아이콘을 함께 쓰므로
    * 이 색은 보조 수단이다. 디자인 방향이 바뀌면 이 한 줄만 바꾼다.
@@ -247,6 +263,12 @@
   --color-info: var(--info);
   --color-info-bg: var(--info-bg);
   --color-mail-canvas: var(--mail-canvas);
+  --color-mail-surface: var(--mail-surface);
+  --color-mail-fg: var(--mail-fg);
+  --color-mail-muted-fg: var(--mail-muted-fg);
+  --color-mail-border: var(--mail-border);
+  --color-mail-accent: var(--mail-accent);
+  --color-demo-dim: var(--demo-dim);
   --color-plan-selected-border: var(--plan-selected-border);
   --color-choice-fg: var(--choice-fg);
   --color-choice-subscribed-bg: var(--choice-subscribed-bg);
