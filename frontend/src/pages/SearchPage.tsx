@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router'
+import { NoIndex } from '@/components/common/PageSeo'
 import { PageTitle } from '@/components/common/PageTitle'
 import { SearchScreen } from '@/features/search/components/SearchScreen'
 
@@ -15,6 +16,7 @@ export function SearchPage() {
   return (
     <>
       <PageTitle name={name} />
+      <NoIndex />
       <SearchScreen />
     </>
   )

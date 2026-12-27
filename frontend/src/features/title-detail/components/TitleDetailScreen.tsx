@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
+import { NoIndex, PageSeo } from '@/components/common/PageSeo'
 import { PageTitle } from '@/components/common/PageTitle'
 import { PosterImage } from '@/components/common/PosterImage'
 import { EmptyState } from '@/components/common/EmptyState'
@@ -51,6 +52,7 @@ export function TitleDetailScreen() {
   if (params === null) {
     return (
       <StateLayout>
+        <NoIndex />
         <EmptyState
           title="작품을 찾을 수 없습니다"
           description="주소가 올바르지 않습니다. 작품 검색에서 다시 찾아 주세요."
@@ -75,6 +77,7 @@ export function TitleDetailScreen() {
     if (isNotFound && popularityState) {
       return (
         <StateLayout>
+          <NoIndex />
           <PopularityPendingNotice state={popularityState} />
           <BackToSearchLink />
         </StateLayout>
@@ -82,6 +85,8 @@ export function TitleDetailScreen() {
     }
     return (
       <StateLayout>
+        {/* 없는 작품만 검색에서 뺀다. 일시적인 서버 오류까지 빼면 멀쩡한 작품이 검색에서 사라질 수 있다 */}
+        {isNotFound && <NoIndex />}
         <ErrorState
           error={detail.error}
           // 서버는 DB에 저장된 작품만 돌려준다(단건 수집은 이월, Task 050·051). 그래서 404는 "아직 수집되지 않은 작품"일 수 있다고 덧붙인다
@@ -109,6 +114,10 @@ export function TitleDetailScreen() {
   return (
     <>
       <PageTitle name={detail.data.title} />
+      <PageSeo
+        path={`/titles/${params.mediaType}/${params.tmdbId}`}
+        description={`${detail.data.title}을(를) 국내 OTT 7곳 중 어디에서 구독으로 볼 수 있는지 확인합니다. TMDB(JustWatch) 기준으로 확인된 범위입니다.`}
+      />
       <TitleDetailContent detail={detail.data} services={services.data} />
     </>
   )
