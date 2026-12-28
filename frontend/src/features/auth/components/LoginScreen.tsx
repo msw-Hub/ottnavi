@@ -1,7 +1,8 @@
 import { CalendarRangeIcon, HeartIcon, SaveIcon } from 'lucide-react'
 import { createSearchParams, Link, useLocation, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { DemoLoginSection } from '@/features/auth/components/DemoLoginSection'
+// 폼 대신 /demo 버튼으로 바꿔 지금은 쓰지 않는다(아래 "둘러보기" 주석 참고)
+// import { DemoLoginSection } from '@/features/auth/components/DemoLoginSection'
 import { saveLoginReturnTo } from '@/lib/loginReturn'
 import { isMockMode, MOCK_SCENARIO_PARAM } from '@/lib/mockScenario'
 import { getSafeRedirectPath } from '@/lib/safeRedirect'
@@ -9,8 +10,8 @@ import { getSafeRedirectPath } from '@/lib/safeRedirect'
 // 백엔드가 Google 로그인을 시작하는 경로(TECH 4절). 프론트 화면 주소가 아니라 서버 주소라 router가 아닌 브라우저 이동으로 간다
 const GOOGLE_AUTHORIZATION_PATH = '/api/oauth2/authorization/google'
 
-// 데모 계정 폼을 펼친 채로 열게 하는 로그인 화면 주소 파라미터(/login?demo=1, Task 109)
-const DEMO_QUERY_PARAM = 'demo'
+// 이전: 데모 계정 폼을 펼친 채로 열게 하는 주소 파라미터(/login?demo=1, Task 109). 이제 이 주소는 main.tsx가 /demo로 보낸다
+// const DEMO_QUERY_PARAM = 'demo'
 
 // 로그인 고지문 안의 약관·방침 링크 모양. 회색 글 안에서 밑줄로 링크임을 드러내고(색만으로 구분하지 않음), 마우스를 올리면 글자가 진해진다
 const LOGIN_NOTICE_LINK_CLASS =
@@ -47,8 +48,8 @@ export function LoginScreen() {
 
   // 목업 시나리오(?mockScenario=login-failed)를 로그인 화면 주소에 붙여 열었다면 콜백 화면으로도 이어 준다
   const mockScenario = new URLSearchParams(location.search).get(MOCK_SCENARIO_PARAM)
-  // 제출 문서의 데모 로그인 링크(/login?demo=1)로 들어왔는지. 참이면 데모 계정 폼을 펼친 채로 보인다
-  const isDemoLinkOpened = new URLSearchParams(location.search).get(DEMO_QUERY_PARAM) === '1'
+  // 이전: 데모 로그인 링크(/login?demo=1)로 들어오면 데모 계정 폼을 펼친 채로 보였다
+  // const isDemoLinkOpened = new URLSearchParams(location.search).get(DEMO_QUERY_PARAM) === '1'
 
   function handleLogin() {
     // 1. 실제 환경: 돌아갈 곳을 보관하고 Google 로그인으로 보낸다
@@ -116,8 +117,20 @@ export function LoginScreen() {
         </p>
       </div>
 
-      {/* 데모 계정 로그인(Task 109). 평소에는 접혀 있고 /login?demo=1이면 펼쳐진 채로 시작한다(사용자 결정 Q1) */}
-      <DemoLoginSection from={from} isInitiallyOpen={isDemoLinkOpened} />
+      {/* 둘러보기: 준비한 예시 화면을 넘겨 보는 /demo로 간다. 로그인 버튼보다 눈에 덜 띄게 테두리 버튼으로 둔다.
+          Link가 아니라 <a>인 이유: 앱 안에서 넘어가면 데모에서 새로고침한 뒤 뒤로 왔을 때 로그인 확인이 안 끝난 채 남을 수 있다.
+          앱을 새로 불러오면 돌아올 때도 처음부터 다시 확인한다 */}
+      <div className="grid gap-2 border-t border-border pt-5">
+        <Button asChild variant="outline" size="lg" className="h-11">
+          <a href="/demo">로그인 없이 둘러보기</a>
+        </Button>
+        <p className="text-center text-sm break-keep text-muted-foreground">
+          예시 화면으로 서비스가 어떻게 돌아가는지 볼 수 있어요.
+        </p>
+      </div>
+      {/* 이전: 데모 계정 로그인 폼(Task 109). 아이디·비밀번호를 넣지 않고 바로 보도록 위 버튼으로 바꿨다.
+          서버의 데모 계정 기능을 끌 때까지 부품(DemoLoginSection)은 남겨 둔다
+      <DemoLoginSection from={from} isInitiallyOpen={isDemoLinkOpened} /> */}
     </section>
   )
 }

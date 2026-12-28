@@ -22,7 +22,7 @@ import {
 
 interface DemoShellProps {
   position: DemoPosition // 지금 장면과 지점(주소에서 읽은 값)
-  actions?: ReactNode // 제목 아래에 두는 버튼(1번 장면). 장면 그림은 눌리지 않아 그 밖에 둔다
+  actions?: ReactNode // 제목 아래에 두는 버튼(1번·17번 장면). 장면 그림은 눌리지 않아 그 밖에 둔다
   children: ReactNode // 장면 그림. 없으면(null) "준비 중"을 보인다
 }
 
@@ -170,7 +170,8 @@ export function DemoShell({ position, actions, children }: DemoShellProps) {
 
         <div className="flex min-w-0 flex-1 flex-col">
           {/* 장면 상자의 안쪽 폭이 실제 서비스 본문 폭(max-w-5xl에서 여백을 뺀 992px)과 비슷하게 나오는 값 */}
-          <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-6 px-4 py-6 xl:px-8 xl:py-8">
+          {/* lg:pb-28: 강조한 부분이 장면 끝까지 닿으면 말풍선이 장면 아래로 나온다. 그 높이만큼 비워 아래 이동 막대에 가리지 않고 스크롤되게 한다 */}
+          <main className="mx-auto grid w-full max-w-6xl flex-1 content-start gap-6 px-4 py-6 lg:pb-28 xl:px-8 xl:pt-8">
             <div className="grid gap-2">
               <h1
                 ref={headingRef}
@@ -298,8 +299,10 @@ export function DemoShell({ position, actions, children }: DemoShellProps) {
                     </Link>
                   </Button>
                 ) : (
+                  // 마지막 지점. 이전의 "서비스 열기"는 나가기와 가는 곳이 같아, 가장 권하는 다음 행동으로 바꿨다. 나머지 버튼은 제목 아래(OutroActions)에 있다.
+                  // 늘 보이는 이 막대에 두는 이유: 좁은 화면은 장면을 맞춰 스크롤하면 제목 아래 버튼이 화면 밖으로 나간다
                   <Button asChild className="h-11 px-4">
-                    <a href="/">서비스 열기</a>
+                    <a href="/login">내 플랜 만들어 보기</a>
                   </Button>
                 )}
               </div>

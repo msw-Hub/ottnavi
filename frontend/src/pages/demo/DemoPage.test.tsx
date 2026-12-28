@@ -2,9 +2,12 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
+import { buildDemoDrafts, buildDemoExecutions, buildDemoProducts } from '@/features/demo/data/admin'
 import { buildDemoPlans } from '@/features/demo/data/plans'
+import { getDraftGrade } from '@/features/admin/overviewRules'
 import { findFocusTarget } from '@/features/demo/focus'
-import { DEMO_SCENES, getScenePath, LAST_STEP } from '@/features/demo/scenes'
+import { DEMO_SCENES, getScene, getScenePath, LAST_STEP } from '@/features/demo/scenes'
+import { getTodayDateString } from '@/lib/dateUtils'
 import { formatWon } from '@/lib/format'
 import { DemoPage } from '@/pages/demo/DemoPage'
 import { SCENE_VIEWS } from '@/pages/demo/sceneViews'
@@ -128,11 +131,25 @@ describe('데모 페이지', () => {
     try {
       renderDemo(`/demo?step=${LAST_STEP}`)
       await user.click(screen.getByRole('link', { name: '나가기' }))
-      await user.click(screen.getByRole('link', { name: '서비스 열기' }))
+      await user.click(screen.getByRole('link', { name: '내 플랜 만들어 보기' }))
+      await user.click(screen.getByRole('link', { name: '인기 작품 보기' }))
     } finally {
       window.removeEventListener('click', onClick)
     }
-    expect(wasPrevented).toEqual([false, false])
+    expect(wasPrevented).toEqual([false, false, false])
+  })
+
+  it('마지막 장면의 버튼은 서비스와 저장소로 이어지고, 처음으로 돌아갈 수 있다', async () => {
+    const user = userEvent.setup()
+    renderDemo(getScenePath(LAST_STEP))
+    const getHref = (name: string | RegExp) =>
+      screen.getByRole('link', { name }).getAttribute('href')
+    expect(getHref('내 플랜 만들어 보기')).toBe('/login')
+    expect(getHref('인기 작품 보기')).toBe('/ranking')
+    expect(getHref(/^GitHub 저장소.*새 탭에서 열림/)).toBe('https://github.com/msw-Hub/ottnavi')
+
+    await user.click(screen.getByRole('link', { name: '처음부터 다시 보기' }))
+    await waitFor(() => expect(getTitle()).toHaveTextContent('서비스 소개'))
   })
 
   it('관리자 장면에서 데모를 떠나면 관리자 테마가 남지 않는다', () => {
@@ -179,14 +196,10 @@ describe('장면의 모든 지점', () => {
   })
   afterEach(() => vi.restoreAllMocks())
 
-  it('1~11번 장면은 모두 그림과 지점이 있고, 준비 중 장면에는 지점이 없다', () => {
+  it('17개 장면 모두 그림과 지점이 있다', () => {
     for (const { step, points } of DEMO_SCENES) {
-      if (step <= 11) {
-        expect(SCENE_VIEWS[step]).toBeDefined()
-        expect(points.length).toBeGreaterThan(0)
-      } else {
-        expect(points).toHaveLength(0)
-      }
+      expect(SCENE_VIEWS[step]).toBeDefined()
+      expect(points.length).toBeGreaterThan(0)
     }
     expect(LAST_STEP).toBe(17)
   })
@@ -245,5 +258,83 @@ describe('장면끼리 맞는 숫자', () => {
     mails.unmount()
     renderDemo('/demo?step=11&point=3')
     expect(getSceneText()).toContain(`이달 비용${formatWon(thirdMonth.cost)} → `)
+  })
+
+  it('관리자 상품의 지금 요금이 플랜에 쓴 요금과 같고, 예정 요금은 플랜 기간 뒤부터다', () => {
+    const products = buildDemoProducts()
+    const today = getTodayDateString()
+    // 1월에 열어도 지난 달들이 올바른 날짜로 나온다
+    for (const now of [new Date(), new Date('2027-01-15T12:00:00+09:00')]) {
+      for (const price of buildDemoProducts(now).flatMap((product) => product.prices)) {
+        expect(price.effectiveFrom).toMatch(/^20\d\d-(0[1-9]|1[0-2])-01$/)
+      }
+    }
+    for (const month of plan.months) {
+      for (const used of month.products) {
+        const { prices } = products.find((product) => product.productId === used.productId)!
+        const current = prices.filter((price) => price.effectiveFrom <= today).at(-1)
+        const lastInPlan = prices
+          .filter((price) => price.effectiveFrom.slice(0, 7) <= thirdMonth.month)
+          .at(-1)
+        expect(current?.monthlyPrice).toBe(used.appliedPrice)
+        expect(lastInPlan?.monthlyPrice).toBe(used.appliedPrice)
+      }
+    }
+  })
+})
+
+describe('관리자 장면', () => {
+  it('실패한 수집을 다시 실행하는 줄거리가 지점 순서대로 이어진다', () => {
+    const statuses = (['history', 'running', 'failed', 'recovered'] as const).map(
+      (stage) => buildDemoExecutions(stage, new Date())[0].status,
+    )
+    expect(statuses).toEqual(['COMPLETED', 'RUNNING', 'FAILED', 'COMPLETED'])
+  })
+
+  it('번역 초안의 검사 결과는 성공·주의·실패가 하나씩이고, 강조한 버튼은 "반영"이다', () => {
+    expect(buildDemoDrafts(new Date()).map(getDraftGrade)).toEqual(['PASSED', 'WARNING', 'FAILED'])
+    renderDemo('/demo?step=15&point=3')
+    const target = findFocusTarget(screen.getByTestId('demo-scene'), getScene(15).points[2])
+    expect(target).toHaveTextContent(/^반영$/)
+  })
+
+  // 자리로 찾는 강조는 부품 순서가 바뀌면 엉뚱한 곳을 가리킨다. 대상의 글자까지 확인한다
+  it.each([
+    [14, 2, '티빙 스탠다드'],
+    [14, 4, '14,500원'],
+    [16, 1, '회원 현황'],
+    [16, 2, '알림 메일'],
+    [16, 3, '동의한 방문자 수'],
+    [16, 4, '무엇을 어디서 보나'],
+  ])('%i번 장면의 %i번째 강조는 "%s"를 가리킨다', (step, point, text) => {
+    renderDemo(`/demo?step=${step}&point=${point}`)
+    const target = findFocusTarget(
+      screen.getByTestId('demo-scene'),
+      getScene(step).points[point - 1],
+    )
+    expect(target).toHaveTextContent(text)
+  })
+
+  it('주의 초안은 실제 검사처럼 "다"로 끝나지 않는 문장이다', () => {
+    const [, warning] = buildDemoDrafts(new Date())
+    expect(warning.translated).not.toMatch(/다\.$/)
+    // 길이 비율이 0.4보다 작으면 다른 주의(길이)가 함께 붙는다
+    expect(warning.translated.length / warning.original.length).toBeGreaterThan(0.4)
+  })
+
+  it.each([12, 13, 14, 15, 16])('%i번: 지금 메뉴 하나만 밑줄로 표시된다', (step) => {
+    renderDemo(getScenePath(step))
+    const nav = document.querySelector('[aria-label="관리자 메뉴"]')!
+    expect(nav.querySelectorAll('a.border-primary')).toHaveLength(1)
+  })
+
+  it('모니터링 장면에 비공개 도구 주소와 데모 계정 안내가 없다', () => {
+    renderDemo('/demo?step=16&point=4')
+    const scene = screen.getByTestId('demo-scene')
+    const hrefs = [...scene.querySelectorAll('a')].map((link) => link.getAttribute('href'))
+    // 메뉴 다섯 개와 "수집 탭"만 앱 안 주소이고, 바깥 도구 넷은 어디로도 가지 않는다
+    expect(hrefs.filter((href) => !href?.startsWith('/admin/'))).toEqual(['#', '#', '#', '#'])
+    expect(scene.innerHTML).not.toMatch(/grafana\.net|cloudtype\.(io|app)/i)
+    expect(scene.textContent).not.toMatch(/데모 계정은 지표|관리자 전용|준비 중/)
   })
 })

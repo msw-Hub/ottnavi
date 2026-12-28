@@ -140,7 +140,10 @@ describe('라우터 경로표', () => {
     async ({ url, heading }) => {
       renderAt(url)
       // 페이지는 lazy로 불러오므로 바로 나타나지 않는다. findBy는 나타날 때까지 기다린다
-      expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
+      // 기본 5초(test/setup.ts) 대신 10초: /demo는 장면 17개를 한꺼번에 불러와, 컴퓨터가 바쁠 때 5초를 넘겨 실패한 적이 있다
+      expect(
+        await screen.findByRole('heading', { level: 1, name: heading }, { timeout: 10_000 }),
+      ).toBeInTheDocument()
 
       // 관리자 화면 공통 틀(AdminLayout, Task 029): 관리자 5개 화면에만 메뉴가 있고 현재 메뉴에 aria-current=page가 붙는다.
       // 같은 주소를 여는 별도 테스트로 나누지 않은 이유: React Router는 lazy 라우트를 처음 열 때 라우트 객체를 직접 고쳐서,
