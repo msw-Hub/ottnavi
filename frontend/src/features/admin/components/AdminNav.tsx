@@ -18,6 +18,8 @@ const ADMIN_NAV_ITEMS: {
 interface AdminNavProps {
   // 미매핑 제공처 수. 0보다 크면 "제공처 매핑 (2)"처럼 보인다. 아직 모르거나 0이면 숫자를 붙이지 않는다
   unmappedProviderCount?: number
+  // 지금 화면으로 보일 메뉴 주소. 보통은 비워 두고 브라우저 주소로 판단한다. 주소가 /demo인 데모 장면만 직접 알려 준다
+  activePath?: string
 }
 
 /**
@@ -30,7 +32,7 @@ interface AdminNavProps {
  * 현재 메뉴 표시는 색만으로 하지 않는다: 2px 밑줄 + 굵은 글자 + 밝은 글자색을 함께 쓴다.
  * 375px에서는 줄바꿈(flex-wrap)으로 두 줄이 된다. 가로 스크롤 띠는 뒤쪽 메뉴가 잘려 안 보이게 되므로 쓰지 않는다.
  */
-export function AdminNav({ unmappedProviderCount }: AdminNavProps) {
+export function AdminNav({ unmappedProviderCount, activePath }: AdminNavProps) {
   const hasUnmapped = unmappedProviderCount != null && unmappedProviderCount > 0
 
   return (
@@ -45,7 +47,7 @@ export function AdminNav({ unmappedProviderCount }: AdminNavProps) {
                   // min-h-10: 터치 대상 40px. -mb-px: 밑줄이 목록 아래 구분선 위에 겹쳐 보이게 한다
                   '-mb-px inline-flex min-h-10 items-center gap-1.5 rounded-t-sm border-b-2 px-1 text-sm',
                   'focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
-                  isActive
+                  isActive || to === activePath
                     ? 'border-primary font-semibold text-foreground'
                     : 'border-transparent text-muted-foreground hover:text-foreground',
                 )

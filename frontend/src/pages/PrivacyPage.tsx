@@ -1,3 +1,4 @@
+import { PageSeo } from '@/components/common/PageSeo'
 import { PageTitle } from '@/components/common/PageTitle'
 import { ConsentSettingsCard } from '@/features/consent/components/ConsentSettingsCard'
 import { PrivacyPolicyScreen } from '@/features/legal/components/PrivacyPolicyScreen'
@@ -12,6 +13,10 @@ export function PrivacyPage() {
   return (
     <>
       <PageTitle name="개인정보처리방침" />
+      <PageSeo
+        path="/privacy"
+        description="OTT내비가 수집하는 개인정보의 항목과 이용 목적, 보관 기간, 이용자의 권리를 안내합니다."
+      />
       <PrivacyPolicyScreen
         analyticsSettingsSlot={getMeasurementId() !== null ? <ConsentSettingsCard /> : undefined}
       />

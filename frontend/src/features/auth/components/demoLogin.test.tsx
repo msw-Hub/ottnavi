@@ -2,10 +2,11 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
-import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
+import { createMemoryRouter, RouterProvider, useLocation, type RouteObject } from 'react-router'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Providers } from '@/app/providers'
 import { RootLayout } from '@/app/RootLayout'
+import { DemoLoginSection } from '@/features/auth/components/DemoLoginSection'
 import { LoginScreen } from '@/features/auth/components/LoginScreen'
 import { handlers, resetMockWishlist } from '@/mocks/handlers'
 import { getMockRole, resetMockSession, setMockOnboardingDone } from '@/mocks/mockSession'
@@ -22,7 +23,10 @@ import { useAuthStore } from '@/stores/authStore'
  * | 429면 "약 14분" 안내와 제출 막힘, 다시 눌러도 요청 없음 | 막힌 동안 계속 눌러 대기 시간만 늘어나는 것 |
  * | 로그인한 채 401을 받아도 재발급·재전송이 없다 | 재시도로 실패 횟수가 하나 더 쌓여 요청 제한이 빨리 소진되는 것 |
  * | 404면 폼 대신 사용 불가 안내 | 꺼진 기능에 계속 입력하게 하는 것 |
- * | /login?demo=1이면 펼쳐진 채 시작, 평소에는 접힘 | 일반 방문자가 회원가입 폼으로 오해하는 것 |
+ * | 펼친 채 시작하거나 접힌 채 시작 | 일반 방문자가 회원가입 폼으로 오해하는 것 |
+ * | 로그인 화면에는 폼 대신 /demo 버튼이 있다 | 방문자가 아이디·비밀번호를 찾아야 하는 것 |
+ *
+ * 폼은 로그인 화면에서 빠졌지만 서버의 데모 계정 기능을 끌 때까지 부품을 남겨 둔다. 그래서 부품을 직접 그려 확인한다.
  */
 
 const server = setupServer(...handlers)
@@ -55,13 +59,20 @@ afterEach(() => {
 })
 afterAll(() => server.close())
 
+// 예전 로그인 화면이 폼에 넘기던 값(돌아갈 곳, 펼친 채 시작할지)을 그대로 넘긴다
+function DemoLoginHarness() {
+  const location = useLocation()
+  const from = (location.state as { from?: string } | null)?.from ?? ''
+  return <DemoLoginSection from={from} isInitiallyOpen={location.search.includes('demo=1')} />
+}
+
 const testRoutes: RouteObject[] = [
   {
     path: '/',
     Component: RootLayout,
     children: [
       { index: true, element: <h1>첫 화면</h1> },
-      { path: 'login', element: <LoginScreen /> },
+      { path: 'login', element: <DemoLoginHarness /> },
       { path: 'wishlist', element: <h1>찜 목록 화면</h1> },
       { path: 'settings', element: <h1>내 설정</h1> },
     ],
@@ -99,8 +110,25 @@ async function submitDemoLogin(user: ReturnType<typeof userEvent.setup>) {
   return form
 }
 
-describe('데모 계정 로그인 화면', () => {
-  it('/login?demo=1이면 펼쳐진 채 시작하고, 평소에는 접혀 있다가 누르면 펼쳐지며 아이디 칸에 포커스가 간다', async () => {
+it('로그인 화면에는 폼 대신 앱을 새로 여는 데모 버튼이 있다', () => {
+  render(
+    <Providers>
+      <RouterProvider
+        router={createMemoryRouter([{ path: '/login', element: <LoginScreen /> }], {
+          initialEntries: ['/login'],
+        })}
+      />
+    </Providers>,
+  )
+  expect(screen.getByRole('link', { name: '로그인 없이 둘러보기' })).toHaveAttribute(
+    'href',
+    '/demo',
+  )
+  expect(screen.queryByRole('button', { name: '데모 계정으로 로그인' })).not.toBeInTheDocument()
+})
+
+describe('데모 계정 로그인 폼', () => {
+  it('펼친 채 시작하지 않으면 접혀 있다가 누르면 펼쳐지며 아이디 칸에 포커스가 간다', async () => {
     const user = userEvent.setup()
     renderLogin({ isDemoLink: false })
 
@@ -113,7 +141,7 @@ describe('데모 계정 로그인 화면', () => {
     expect(screen.getByLabelText('아이디')).toHaveFocus()
   })
 
-  it('/login?demo=1로 열면 폼이 펼쳐져 있고 비밀번호 값은 화면에 적혀 있지 않다', async () => {
+  it('펼친 채 시작하면 폼이 보이고 비밀번호 값은 화면에 적혀 있지 않다', async () => {
     renderLogin()
 
     expect(await screen.findByRole('button', { name: '데모 계정으로 로그인' })).toHaveAttribute(

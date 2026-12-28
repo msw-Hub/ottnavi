@@ -1,3 +1,4 @@
+import { PageSeo } from '@/components/common/PageSeo'
 import { PageTitle } from '@/components/common/PageTitle'
 import { ExclusivesScreen } from '@/features/exclusives/components/ExclusivesScreen'
 
@@ -11,6 +12,10 @@ export function ExclusivesPage() {
   return (
     <>
       <PageTitle name="독점 작품" />
+      <PageSeo
+        path="/exclusives"
+        description="국내 OTT 중 한 곳에서만 구독으로 볼 수 있다고 확인된 영화와 드라마를 서비스별로 모았습니다."
+      />
       <ExclusivesScreen />
     </>
   )

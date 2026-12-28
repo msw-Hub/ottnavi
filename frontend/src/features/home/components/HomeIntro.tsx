@@ -307,6 +307,16 @@ function StartButtons() {
       >
         <Link to="/ranking">먼저 인기 작품 둘러보기</Link>
       </Button>
+      {/* 데모(/demo). 위 두 버튼보다 덜 띄게 바탕과 테두리 없이 밑줄 글자로 둔다(밑줄이 있어 색이 아니어도 링크로 보인다). 모바일은 두 칸을 다 써 가운데에 온다.
+          로그인 화면의 "로그인 없이 둘러보기"와 이름이 다른 이유: 바로 옆 "먼저 인기 작품 둘러보기"와 헷갈리지 않게 한다.
+          Link가 아니라 <a>인 이유: 데모는 앱을 새로 불러와 여는 화면이다(LoginScreen의 같은 버튼 참고) */}
+      <Button
+        asChild
+        variant="link"
+        className="col-span-2 h-11 px-3 text-foreground underline sm:col-span-1"
+      >
+        <a href="/demo">데모 화면 보기</a>
+      </Button>
     </div>
   )
 }

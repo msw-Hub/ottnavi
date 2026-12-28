@@ -33,7 +33,7 @@ describe('홈 배너', () => {
     expect(screen.queryAllByRole('img')).toHaveLength(0)
   })
 
-  it('포스터 경로가 없어도 소개 제목과 시작 버튼 두 개가 보인다', () => {
+  it('포스터 경로가 없어도 소개 제목과 시작 버튼, 데모 버튼이 보인다', () => {
     const container = renderIntro([])
 
     expect(container.querySelectorAll('img')).toHaveLength(0)
@@ -51,5 +51,6 @@ describe('홈 배너', () => {
       'href',
       '/ranking',
     )
+    expect(screen.getByRole('link', { name: '데모 화면 보기' })).toHaveAttribute('href', '/demo')
   })
 })

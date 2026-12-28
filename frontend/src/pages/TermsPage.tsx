@@ -1,3 +1,4 @@
+import { PageSeo } from '@/components/common/PageSeo'
 import { PageTitle } from '@/components/common/PageTitle'
 import { TermsScreen } from '@/features/legal/components/TermsScreen'
 
@@ -6,6 +7,10 @@ export function TermsPage() {
   return (
     <>
       <PageTitle name="이용약관" />
+      <PageSeo
+        path="/terms"
+        description="OTT내비의 이용 조건, 이용자가 지켜야 할 점, 정보의 정확성과 저작권을 안내합니다."
+      />
       <TermsScreen />
     </>
   )

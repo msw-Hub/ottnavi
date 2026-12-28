@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { NoIndex } from '@/components/common/PageSeo'
 import { PageTitle } from '@/components/common/PageTitle'
 import { Button } from '@/components/ui/button'
 
@@ -11,6 +12,7 @@ export function NotFoundPage() {
   return (
     <section className="flex flex-col gap-3">
       <PageTitle name="페이지를 찾을 수 없음" />
+      <NoIndex />
       <h1 className="text-2xl font-semibold">페이지를 찾을 수 없음</h1>
       <p className="text-muted-foreground">주소가 바뀌었거나 없는 페이지입니다.</p>
       {/* 이전: 글자 링크(<Link to="/" className="underline underline-offset-4">홈으로 이동</Link>).
