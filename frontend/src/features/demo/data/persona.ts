@@ -39,11 +39,12 @@ export const DEMO_SERVICE_NAMES = new Map(
   Object.values(DEMO_SERVICES).map((service) => [service.id, service.name]),
 )
 
-/** 한국 시간 기준 이번 달에서 offset달 뒤를 'YYYY-MM'으로 돌려준다(0이면 이번 달). */
+/** 한국 시간 기준 이번 달에서 offset달 뒤(음수면 앞)를 'YYYY-MM'으로 돌려준다(0이면 이번 달). */
 export function getDemoMonth(offset: number, now: Date = new Date()): string {
   const [year, month] = getTodayDateString(now).split('-').map(Number)
-  const monthIndex = month - 1 + offset // 0부터 센 달. 12 이상이면 다음 해로 넘어간다
-  return `${year + Math.floor(monthIndex / 12)}-${String((monthIndex % 12) + 1).padStart(2, '0')}`
+  // 0년 1월부터 센 달 수로 바꿔 더한다. 해가 바뀌는 앞뒤 어느 쪽으로도 계산이 같다
+  const monthCount = year * 12 + (month - 1) + offset
+  return `${Math.floor(monthCount / 12)}-${String((monthCount % 12) + 1).padStart(2, '0')}`
 }
 
 /**

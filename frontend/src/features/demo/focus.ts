@@ -14,10 +14,16 @@ export interface DemoPoint {
   isHintBelow?: boolean // "여기를 눌러요"를 아래에 붙일 때. 위에 두면 지금 설명하는 작품의 제목을 가리는 곳에서 쓴다
 }
 
-/** 지점이 가리키는 요소를 장면 안에서 찾는다. 못 찾으면 null이고, 화면은 강조 없이 설명만 보인다. */
+/**
+ * 지점이 가리키는 요소를 장면 안에서 찾는다. 못 찾으면 null이고, 화면은 강조 없이 설명만 보인다.
+ * 여러 개면 화면에 보이는 첫 요소를 고른다. 관리자 목록은 표(넓은 화면)와 카드(좁은 화면)를 둘 다 그리고 CSS로 하나를 숨기기 때문이다.
+ */
 export function findFocusTarget(scene: Element, point: DemoPoint): Element | null {
-  const found = scene.querySelector(point.selector)
-  return point.closest ? (found?.closest(point.closest) ?? null) : found
+  const matches = [...scene.querySelectorAll(point.selector)]
+  // 숨긴 요소는 차지하는 자리가 없다. 자리를 계산하지 않는 테스트 환경에서는 첫 요소를 쓴다
+  const found = matches.find((element) => element.getClientRects().length > 0) ?? matches[0]
+  if (!found) return null
+  return point.closest ? found.closest(point.closest) : found
 }
 
 export interface Box {

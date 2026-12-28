@@ -1,3 +1,11 @@
+import {
+  FAILED_EXECUTION_ID,
+  FIRST_CANDIDATE_TITLE,
+  PASSED_DRAFT_ID,
+  PRICED_PRODUCT,
+  RESTARTED_EXECUTION_ID,
+  UNMAPPED_PROVIDER_NAME,
+} from '@/features/demo/data/admin'
 import { DEMO_SEARCH_RESULTS } from '@/features/demo/data/catalog'
 import {
   DEMO_MONTHLY_BUDGET,
@@ -54,6 +62,13 @@ const mark = (id: string) => `[data-demo-focus="${id}"]`
 
 // 4번 장면에서 찜한 작품의 카드(6번 장면). 카드에는 표시를 붙일 수 없어 안에 든 찜 해제 버튼의 이름으로 찾는다
 const NEW_WISH_CARD = '[data-slot="card"]:has([aria-label="찜 해제: 오징어 게임 시즌 2"])'
+
+// 13번 장면에서 연결하는 제공처의 선택 칸과, 그 칸이 든 줄(넓은 화면은 표의 줄, 좁은 화면은 카드)
+const UNMAPPED_SELECT = `[aria-label="${UNMAPPED_PROVIDER_NAME} 매핑 서비스"]`
+const UNMAPPED_ROW = `[data-slot="table-row"]:has(${UNMAPPED_SELECT}), li:has(${UNMAPPED_SELECT})`
+
+// 16번 장면의 숫자 카드 묶음. 카드마다 붙은 표시가 없어 순서(회원, 메일, 방문자)로 고른다
+const MONITORING_CARDS = '[aria-labelledby="monitoring-overview-heading"] > div'
 
 // 순서가 곧 장면 번호다. 번호를 손으로 적지 않아 중간에 끼워 넣어도 어긋나지 않는다
 const SCENE_SOURCES: Omit<DemoScene, 'step'>[] = [
@@ -324,39 +339,160 @@ const SCENE_SOURCES: Omit<DemoScene, 'step'>[] = [
   {
     partId: 'admin',
     title: '수집',
-    description: '작품과 제공처 데이터를 모으는 작업을 실행하고 성공, 실패 이력을 확인해요.',
-    points: [],
+    description: '작품과 제공처 정보를 매일 새로 모으고, 잘 끝났는지 확인해요.',
+    points: [
+      {
+        selector: mark('history'),
+        title: '매일 자동으로 모아요',
+        description: '언제 돌았고 몇 건을 처리했는지, 바뀐 작품은 몇 개인지 기록이 남아요.',
+      },
+      {
+        selector: `${mark('history')} ol[aria-label="단계별 진행"]`,
+        closest: 'div',
+        title: '어디까지 왔는지 보여요',
+        description: '영화와 드라마 정보를 받고 볼 수 있는 OTT를 판정하는 순서로 진행돼요.',
+      },
+      {
+        selector: `[data-restart-for="${FAILED_EXECUTION_ID}"]`,
+        title: '실패하면 다시 실행해요',
+        description: '외부 데이터의 응답이 늦어 멈췄어요. 멈춘 단계와 이유를 보고 다시 실행해요.',
+        isTap: true,
+      },
+      {
+        selector: `[data-run-row="${RESTARTED_EXECUTION_ID}"]`,
+        title: '이번에는 끝까지 마쳤어요',
+        description: '새 정보가 검색과 플랜 계산에 쓰여요. 실패한 기록도 그대로 남아요.',
+      },
+    ],
   },
   {
     partId: 'admin',
     title: '제공처 매핑',
     description: '외부 데이터의 제공처 이름을 서비스가 다루는 OTT 7곳에 연결해요.',
     hasProviderInfo: true,
-    points: [],
+    points: [
+      {
+        selector: mark('providers'),
+        title: '외부에서 온 이름이에요',
+        description: '같은 OTT도 요금제마다 다른 이름으로 와서, 어느 OTT인지 정해 둬야 해요.',
+      },
+      {
+        selector: UNMAPPED_ROW,
+        title: '처음 보는 이름이 들어왔어요',
+        description: '연결하기 전에는 이 제공처의 작품을 계산에 쓰지 않아요.',
+      },
+      {
+        selector: UNMAPPED_SELECT,
+        title: '어느 OTT인지 골라요',
+        description: '티빙의 광고형 요금제이니 티빙을 고르고 저장해요.',
+        isTap: true,
+      },
+      {
+        selector: UNMAPPED_ROW,
+        title: '티빙에 연결했어요',
+        description: '다음 수집부터 이 제공처의 작품도 티빙에서 볼 수 있는 작품으로 다뤄요.',
+      },
+    ],
   },
   {
     partId: 'admin',
     title: '상품·요금',
     description: 'OTT 요금제와 묶음 상품을 등록하고 요금이 바뀌는 날짜를 관리해요.',
-    points: [],
+    points: [
+      {
+        selector: mark('products'),
+        title: '플랜 계산에 쓰는 요금이에요',
+        description: '1부에서 본 플랜도 이 요금으로 계산했어요. 여러 OTT를 묶은 상품도 등록해요.',
+      },
+      {
+        selector: `[data-selected]:has([aria-label="${PRICED_PRODUCT.productName} 수정"]) button`,
+        title: '상품을 골라요',
+        description: '이름을 누르면 지금까지의 요금 이력이 열려요.',
+        isTap: true,
+      },
+      {
+        selector: mark('price-history'),
+        title: '지난 요금도 지우지 않아요',
+        description: '지난 요금, 지금 요금, 예정된 요금이 적용 기간과 함께 남아요.',
+      },
+      {
+        selector: `${mark('price-history')} li:first-child`,
+        title: '바뀔 요금을 미리 넣어 둬요',
+        description: '적용 시작일부터 새 요금으로 계산해요. 여기 나온 요금 변경은 지어낸 예시예요.',
+      },
+    ],
   },
   {
     partId: 'admin',
     title: '줄거리 번역',
-    description: '영어로만 있는 줄거리를 번역한 초안을 검토하고 반영해요.',
-    points: [],
+    description:
+      '영어로만 있는 줄거리를 AI로 번역하고 검토해요. 실제 서비스에는 아직 켜지 않은 도구예요.',
+    points: [
+      {
+        selector: `[aria-label="${FIRST_CANDIDATE_TITLE} 번역 초안 만들기"]`,
+        title: '영어 줄거리를 번역해요',
+        description: '한국어 줄거리가 없는 작품이 찜이 많은 순서로 모여요.',
+        isTap: true,
+      },
+      {
+        selector: mark('drafts'),
+        title: '번역문을 자동으로 검사해요',
+        description:
+          '결과는 성공, 주의, 실패로 나뉘어요. 말투가 다르면 주의, 원문의 숫자가 빠지면 실패예요.',
+      },
+      {
+        // 초안 줄의 버튼에는 이름표가 없어 자리로 찾는다: [펼치기][수정][반영] 중 셋째
+        selector: `li:has(#draft-${PASSED_DRAFT_ID}-detail) button:nth-of-type(3)`,
+        title: '읽어 보고 반영해요',
+        description: '반영하기 전에는 이용자에게 보이지 않고, 실패한 초안은 반영할 수 없어요.',
+        isTap: true,
+      },
+      {
+        selector: mark('result'),
+        title: '한국어 줄거리로 바뀌었어요',
+        description: '반영한 번역이 어색하면 영어 줄거리로 되돌릴 수 있어요.',
+      },
+    ],
   },
   {
     partId: 'admin',
     title: '모니터링',
-    description: '회원과 방문자 수, 서버 상태를 한곳에서 확인해요.',
-    points: [],
+    description: '서비스가 잘 돌아가는지 한곳에서 확인해요. 숫자는 모두 지어낸 예시예요.',
+    points: [
+      {
+        selector: `${MONITORING_CARDS} > :nth-child(1)`,
+        title: '회원이 얼마나 쓰는지 봐요',
+        description: '가입한 회원, 플랜을 저장한 회원, 알림을 켠 회원의 수예요.',
+      },
+      {
+        selector: `${MONITORING_CARDS} > :nth-child(2)`,
+        title: '알림 메일이 잘 나갔는지 봐요',
+        description: '최근 7일 동안 보낸 메일과 기다리는 메일, 실패한 메일의 수예요.',
+      },
+      {
+        selector: `${MONITORING_CARDS} > :nth-child(3)`,
+        title: '방문자 수도 함께 봐요',
+        description: '방문 통계에 동의한 방문자만 세서 실제보다 적게 나와요.',
+      },
+      {
+        selector: 'section:has(> ul)',
+        title: '자세한 기록은 전용 도구에서 봐요',
+        description: '서버 상태, 오류 기록, 이상 알림을 보는 바깥 도구로 이어 줘요.',
+      },
+    ],
   },
   {
     partId: 'outro',
     title: '정리',
-    description: '지금까지 본 흐름을 정리하고 실제 서비스로 이어 줘요.',
-    points: [],
+    description: '여기까지가 OTT내비예요. 이제 내 작품으로 직접 계산해 보세요.',
+    points: [
+      {
+        selector: mark('summary'),
+        title: '플랜 하나에 두 흐름이 이어져요',
+        description:
+          '사용자가 찜부터 알림까지 이어 가는 동안 관리자는 계산에 쓰는 데이터와 요금을 돌봐요. React, Spring Boot, PostgreSQL, Redis로 만들었어요.',
+      },
+    ],
   },
 ]
 

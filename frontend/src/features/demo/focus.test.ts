@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getScrollDelta, placeCallout } from '@/features/demo/focus'
+import { findFocusTarget, getScrollDelta, placeCallout } from '@/features/demo/focus'
 
 const STAGE = { width: 1000, height: 800 }
 const CALLOUT = { width: 320, height: 120 }
@@ -26,5 +26,24 @@ describe('스크롤할 거리', () => {
     ['화면보다 길면 윗부분부터', { top: 300, bottom: 1500 }, 200],
   ])('%s', (_name, range, expected) => {
     expect(getScrollDelta(range, view)).toBe(expected)
+  })
+})
+
+describe('강조할 요소', () => {
+  const point = { selector: 'button', title: '', description: '' }
+
+  it('숨긴 표와 보이는 카드에 같은 버튼이 있으면 보이는 쪽을 고른다', () => {
+    const scene = document.createElement('div')
+    scene.innerHTML =
+      '<table><tbody><tr><td><button>표</button></td></tr></tbody></table><li><button>카드</button></li>'
+    const [, cardButton] = scene.querySelectorAll('button')
+    // 테스트 환경은 자리를 계산하지 않아 모두 0개다. 카드 쪽만 자리가 있는 것처럼 만든다
+    cardButton.getClientRects = () => [{}] as unknown as DOMRectList
+    expect(findFocusTarget(scene, point)).toBe(cardButton)
+    expect(findFocusTarget(scene, { ...point, closest: 'li' })).toBe(cardButton.parentElement)
+  })
+
+  it('없으면 null이다', () => {
+    expect(findFocusTarget(document.createElement('div'), point)).toBeNull()
   })
 })
