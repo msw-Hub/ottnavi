@@ -166,8 +166,7 @@ export const WARNING_LABELS: Record<OverviewDraftWarning, { label: string; descr
     },
     STYLE_NOT_PLAIN: {
       label: '말투 섞임',
-      description:
-        '"~다." 꼴이 아닌 문장이 많습니다(예: ~합니다, ~해요). 줄거리 말투로 맞춰 주세요.',
+      description: '"~다." 꼴이 아닌 문장이 많습니다(예: ~해요). 줄거리 말투로 맞춰 주세요.',
     },
     SUSPICIOUS_SPACING: {
       label: '띄어쓰기 의심',

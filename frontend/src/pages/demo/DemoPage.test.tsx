@@ -298,6 +298,30 @@ describe('관리자 장면', () => {
     expect(target).toHaveTextContent(/^반영$/)
   })
 
+  // 자리로 찾는 강조는 부품 순서가 바뀌면 엉뚱한 곳을 가리킨다. 대상의 글자까지 확인한다
+  it.each([
+    [14, 2, '티빙 스탠다드'],
+    [14, 4, '14,500원'],
+    [16, 1, '회원 현황'],
+    [16, 2, '알림 메일'],
+    [16, 3, '동의한 방문자 수'],
+    [16, 4, '무엇을 어디서 보나'],
+  ])('%i번 장면의 %i번째 강조는 "%s"를 가리킨다', (step, point, text) => {
+    renderDemo(`/demo?step=${step}&point=${point}`)
+    const target = findFocusTarget(
+      screen.getByTestId('demo-scene'),
+      getScene(step).points[point - 1],
+    )
+    expect(target).toHaveTextContent(text)
+  })
+
+  it('주의 초안은 실제 검사처럼 "다"로 끝나지 않는 문장이다', () => {
+    const [, warning] = buildDemoDrafts(new Date())
+    expect(warning.translated).not.toMatch(/다\.$/)
+    // 길이 비율이 0.4보다 작으면 다른 주의(길이)가 함께 붙는다
+    expect(warning.translated.length / warning.original.length).toBeGreaterThan(0.4)
+  })
+
   it.each([12, 13, 14, 15, 16])('%i번: 지금 메뉴 하나만 밑줄로 표시된다', (step) => {
     renderDemo(getScenePath(step))
     const nav = document.querySelector('[aria-label="관리자 메뉴"]')!

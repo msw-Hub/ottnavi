@@ -116,7 +116,7 @@ export function buildDemoExecutions(stage: CollectStage, now: Date): CollectExec
         status: 'RUNNING',
         endedAt: null,
         processedCount: 1_760,
-        changedCount: 5,
+        changedCount: 0, // 바뀐 작품은 마지막 판정 단계에서 기록된다
         progress: buildProgress([
           { status: 'COMPLETED', processedCount: 1_240 },
           { status: 'RUNNING', processedCount: 520, totalCount: 860 },
@@ -133,7 +133,7 @@ export function buildDemoExecutions(stage: CollectStage, now: Date): CollectExec
     status: 'FAILED',
     endedAt: toIso(firstStart + 12 * MINUTE),
     processedCount: 1_850,
-    changedCount: 5,
+    changedCount: 0, // 판정 단계에 가기 전에 멈췄다
     failureReason: '외부 데이터의 응답이 늦어져 여러 번 다시 시도한 뒤 멈췄습니다.',
     canRestart: stage === 'failed',
     progress: buildProgress([
@@ -153,9 +153,9 @@ export function buildDemoExecutions(stage: CollectStage, now: Date): CollectExec
       status: 'COMPLETED',
       startedAt: toIso(secondStart),
       endedAt: toIso(secondStart + 17 * MINUTE),
-      processedCount: 2_100,
+      processedCount: 250, // 끝난 영화는 건너뛰고 드라마는 멈춘 곳(610)부터 이어 받는다
       changedCount: 9,
-      progress: buildDoneProgress([1_240, 860, 3_110]),
+      progress: buildDoneProgress([0, 250, 3_110]),
     },
     failed,
     ...past,
@@ -312,9 +312,9 @@ export function buildDemoDrafts(now: Date): OverviewDraft[] {
       ...common,
       ...BAKERY,
       draftId: 'demo-warning',
-      // 줄거리 말투("~다")가 아니라 "~합니다"라서 주의
+      // 문장이 "~다"로 끝나지 않아 주의. "~합니다"는 "다"로 끝나 실제 검사에 걸리지 않으므로 "~해요"로 쓴다
       translated:
-        '잠들지 못하는 세 사람이 매일 밤 작은 빵집에서 만나, 숨겨 온 이야기를 조금씩 나누기 시작합니다.',
+        '잠들지 못하는 세 사람이 매일 밤 작은 빵집에서 만나, 숨겨 온 이야기를 조금씩 나누기 시작해요.',
       isGuardPassed: true,
       guardFailures: [],
       warnings: ['STYLE_NOT_PLAIN'],

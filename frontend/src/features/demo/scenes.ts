@@ -361,7 +361,7 @@ const SCENE_SOURCES: Omit<DemoScene, 'step'>[] = [
       {
         selector: `[data-run-row="${RESTARTED_EXECUTION_ID}"]`,
         title: '이번에는 끝까지 마쳤어요',
-        description: '새 정보가 검색과 플랜 계산에 쓰여요. 실패한 기록도 그대로 남아요.',
+        description: '멈춘 곳부터 이어 받아 처리한 수가 적어요. 실패한 기록도 그대로 남아요.',
       },
     ],
   },
@@ -384,7 +384,7 @@ const SCENE_SOURCES: Omit<DemoScene, 'step'>[] = [
       {
         selector: UNMAPPED_SELECT,
         title: '어느 OTT인지 골라요',
-        description: '티빙의 광고형 요금제이니 티빙을 고르고 저장해요.',
+        description: '티빙을 고르고 등급을 광고형으로 바꿔 저장해요.',
         isTap: true,
       },
       {
